@@ -146,7 +146,7 @@ Workflows in `.github/workflows/`:
 | --- | --- |
 | `ci.yml` | Pytest, lint, Hadolint, Trivy scan; Discord summary for non-PR runs |
 | `build-and-push.yml` | Multi-arch (amd64/arm64) image to `ghcr.io/radamhu/stremio-musor-tv`; push to `main`/`develop`, `v*` tags, manual; PRs build only |
-| `dependabot-automerge.yml` | Auto-merge eligible Dependabot PRs; Discord summary on merge, failure, skip |
+| `dependabot-automerge.yml` | Auto-merge patch/minor Dependabot PRs; majors (including 0.x minor) and Python base image bumps stay manual. Dependabot ignores Python image minor bumps. Discord summary on enable, failure, skip |
 
 Image tags: `latest` (main), branch name, `vX.Y.Z`, `X.Y`, `X`, `branch-sha`. Release with `git tag vX.Y.Z && git push origin vX.Y.Z`.
 

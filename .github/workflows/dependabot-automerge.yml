@@ -66,6 +66,9 @@ jobs:
       - prepare
     if: needs.prepare.outputs.should_merge == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      update_type: ${{ steps.metadata.outputs.update-type }}
+      merge_enabled: ${{ steps.enable.outputs.merge_enabled }}
 
     steps:
       # dependabot/fetch-metadata reads the pull_request event payload, which a
@@ -73,6 +76,8 @@ jobs:
       # title ("bump X from A to B") instead. Anything unparseable (groups,
       # non-numeric versions) is reported as unknown and skipped.
       # 0.x minor bumps count as major: semver allows breaking changes there.
+      # Python base image bumps change the runtime, but CI tests only on the
+      # version pinned in ci.yml, so they are always left for manual review.
       - name: Determine update type
         id: metadata
         env:
@@ -85,7 +90,9 @@ jobs:
           title = os.environ["PR_TITLE"]
           match = re.search(r" from (\S+) to (\S+)$", title)
           update_type = "unknown"
-          if match:
+          if re.search(r"\bbump python from ", title):
+              update_type = "manual:python-image"
+          elif match:
               old, new = (
                   [int(n) for n in re.findall(r"\d+", v)][:3] for v in match.groups()
               )
@@ -111,6 +118,7 @@ jobs:
         run: gh pr review "$PR_NUMBER" --repo "$REPO" --approve --body "Auto-approving Dependabot update after successful CI."
 
       - name: Enable auto-merge for eligible Dependabot updates
+        id: enable
         if: |
           steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
           steps.metadata.outputs.update-type == 'version-update:semver-minor'
@@ -118,7 +126,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ needs.prepare.outputs.pr_number }}
           REPO: ${{ github.repository }}
-        run: gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash
+        run: |
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash
+          echo "merge_enabled=true" >> "$GITHUB_OUTPUT"
 
       - name: Report skipped update types
         if: |
@@ -146,6 +156,8 @@ jobs:
           PR_AUTHOR: ${{ needs.prepare.outputs.author }}
           SHOULD_MERGE: ${{ needs.prepare.outputs.should_merge }}
           MERGE_JOB_RESULT: ${{ needs.approve-and-merge.result }}
+          MERGE_ENABLED: ${{ needs.approve-and-merge.outputs.merge_enabled }}
+          UPDATE_TYPE: ${{ needs.approve-and-merge.outputs.update_type }}
           RUN_ID: ${{ github.run_id }}
         run: |
           python - <<'PY'
@@ -162,10 +174,16 @@ jobs:
           merge_result = os.environ["MERGE_JOB_RESULT"]
           run_url = f"https://github.com/{os.environ['REPOSITORY']}/actions/runs/{os.environ['RUN_ID']}"
 
-          if should_merge and merge_result == "success":
+          merge_enabled = os.environ.get("MERGE_ENABLED") == "true"
+          update_type = os.environ.get("UPDATE_TYPE", "")
+
+          if should_merge and merge_result == "success" and merge_enabled:
               emoji = "✅"
               status = "Dependabot auto-merge enabled"
-          elif should_merge and merge_result != "success":
+          elif should_merge and merge_result == "success":
+              emoji = "ℹ️"
+              status = f"Dependabot PR skipped ({update_type})"
+          elif should_merge:
               emoji = "❌"
               status = f"Dependabot auto-merge failed ({merge_result})"
           else:
