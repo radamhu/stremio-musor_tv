@@ -42,6 +42,11 @@ updates:
   # Docker
   - package-ecosystem: "docker"
     directory: "/"
+    # Python runtime upgrades are done by hand together with ci.yml.
+    ignore:
+      - dependency-name: "python"
+        update-types:
+          - "version-update:semver-minor"
     schedule:
       interval: "weekly"
       day: "monday"
