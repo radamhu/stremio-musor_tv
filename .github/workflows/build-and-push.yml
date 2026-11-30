@@ -24,13 +24,17 @@ env:
 
 jobs:
   build-and-push:
+    # A workflow_run job gets a write token even if the CI run came from a fork,
+    # and it checks out head_sha. Only build commits pushed to this repository.
     if: |
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'pull_request' ||
       github.event_name == 'push' ||
       (
         github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success'
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
       )
     runs-on: ubuntu-latest
     permissions:
