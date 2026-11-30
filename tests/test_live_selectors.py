@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 import httpx
 import pytest
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser
 
 pytestmark = pytest.mark.live
 
@@ -39,13 +39,13 @@ TVBEN_SELECTORS = [
 ]
 
 
-def _fetch(url: str) -> HTMLParser:
+def _fetch(url: str) -> LexborHTMLParser:
     try:
         response = httpx.get(url, headers=HEADERS, timeout=30, follow_redirects=True)
         response.raise_for_status()
     except httpx.HTTPError as exc:
         pytest.skip(f"transport failure, not a selector problem: {exc}")
-    return HTMLParser(response.text)
+    return LexborHTMLParser(response.text)
 
 
 @pytest.mark.parametrize("selector", FILMEK_SELECTORS)

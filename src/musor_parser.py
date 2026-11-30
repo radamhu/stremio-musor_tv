@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Optional, List
 
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser
 from models import LiveMovieRaw
 
 logger = logging.getLogger(__name__)
@@ -88,7 +88,7 @@ def parse_filmek(html: str) -> List[LiveMovieRaw]:
     if not html:
         return []
 
-    tree = HTMLParser(html)
+    tree = LexborHTMLParser(html)
     tables = tree.css("table.showeventtable")
 
     results: List[LiveMovieRaw] = []
