@@ -1,6 +1,6 @@
 # Python dependencies for Stremio HU Live Movies addon
 fastapi==0.167.0
-uvicorn[standard]==0.54.0
+uvicorn[standard]==0.56.0
 httpx==0.29.0
 cachetools==8.0.5
 pydantic==2.14.4
