@@ -192,7 +192,7 @@ Tests run offline against HTML fixtures and mocks. More commands and coverage ar
 
 1. Fork, branch, make the change with tests.
 2. Run the test suite above.
-3. Open a pull request. Read [AGENTS.md](AGENTS.md) first: catalog-only scope, no new datastore or framework without an ADR, no silent contract changes.
+3. Open a pull request. Read [AGENTS.md](AGENTS.md) first: catalog-only scope, no new datastore or framework without explicit approval, no silent contract changes.
 
 Scraper selector breakage is the most common issue; see [fixture maintenance](docs/DEVELOPMENT.md#parser-fixture-maintenance).
 
